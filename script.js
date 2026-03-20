@@ -74,22 +74,96 @@ function computerMove() {
     return;
   }
 
-  const emptyIndices = board
-    .map((value, index) => (value === '' ? index : -1))
-    .filter((index) => index !== -1);
-
-  if (emptyIndices.length === 0) {
+  const bestIndex = getBestMove(board);
+  if (bestIndex === -1) {
     return;
   }
 
-  const randomIndex = emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
-  makeMove(randomIndex, 'O');
+  makeMove(bestIndex, 'O');
 }
 
 function checkWinner(player) {
   return WIN_PATTERNS.some((pattern) => {
     return pattern.every((index) => board[index] === player);
   });
+}
+
+function getBestMove(currentBoard) {
+  let bestScore = -Infinity;
+  let move = -1;
+
+  currentBoard.forEach((cell, index) => {
+    if (cell !== '') {
+      return;
+    }
+
+    const testBoard = [...currentBoard];
+    testBoard[index] = 'O';
+    const score = minimax(testBoard, false);
+
+    if (score > bestScore) {
+      bestScore = score;
+      move = index;
+    }
+  });
+
+  return move;
+}
+
+function minimax(currentBoard, isMaximizing) {
+  if (checkWinnerOnBoard(currentBoard, 'O')) {
+    return 10;
+  }
+
+  if (checkWinnerOnBoard(currentBoard, 'X')) {
+    return -10;
+  }
+
+  if (isBoardFull(currentBoard)) {
+    return 0;
+  }
+
+  if (isMaximizing) {
+    let bestScore = -Infinity;
+
+    currentBoard.forEach((cell, index) => {
+      if (cell !== '') {
+        return;
+      }
+
+      const testBoard = [...currentBoard];
+      testBoard[index] = 'O';
+      const score = minimax(testBoard, false);
+      bestScore = Math.max(bestScore, score);
+    });
+
+    return bestScore;
+  }
+
+  let bestScore = Infinity;
+
+  currentBoard.forEach((cell, index) => {
+    if (cell !== '') {
+      return;
+    }
+
+    const testBoard = [...currentBoard];
+    testBoard[index] = 'X';
+    const score = minimax(testBoard, true);
+    bestScore = Math.min(bestScore, score);
+  });
+
+  return bestScore;
+}
+
+function checkWinnerOnBoard(currentBoard, player) {
+  return WIN_PATTERNS.some((pattern) => {
+    return pattern.every((index) => currentBoard[index] === player);
+  });
+}
+
+function isBoardFull(currentBoard) {
+  return currentBoard.every((cell) => cell !== '');
 }
 
 function endGame() {
